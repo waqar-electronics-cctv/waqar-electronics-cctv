@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Waqar Electronics &amp; CCTV | ERP &amp; POS</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #f3e8ff 0%, #eef2ff 48%, #fce7f3 100%);
+      --shell: rgba(255, 255, 255, 0.88);
+      --card: #ffffff;
+      --soft: #f8f7fc;
+      --ink: #1e1b4b;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --purple: #7c3aed;
+      --purple-2: #6d28d9;
+      --pink: #ec4899;
+      --green: #059669;
+      --red: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg-grad);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 24px 14px;
+    }
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      background: var(--shell);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(76, 29, 149, 0.14);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 230px 1fr 290px;
+    }
+    @media (max-width: 1024px) {
+      .app-shell { grid-template-columns: 1fr; }
+    }
+    .sidebar {
+      background: #faf8ff;
+      border-right: 1px solid var(--line);
+      padding: 20px 14px;
+    }
+    .brand-mark {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--purple-2);
+      padding: 6px 10px 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      color: var(--ink);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .nav-btn.active, .nav-btn:hover {
+      background: #ede9fe;
+      color: var(--purple-2);
+    }
+    .main-area {
+      padding: 20px;
+      background: rgba(250, 250, 255, 0.65);
+    }
+    .right-rail {
+      background: #faf8ff;
+      border-left: 1px solid var(--line);
+      padding: 20px 16px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font: inherit;
+    }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font: inherit;
+    }
+    .btn-purple {
+      background: linear-gradient(90deg, var(--purple), var(--pink));
+      color: #fff;
+    }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+    .card h2, .card h3 { margin-top: 0; font-size: 1.05rem; }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+    }
+    .stat-card .k { font-size: 0.78rem; color: var(--muted); }
+    .stat-card .v { font-size: 1.15rem; font-weight: 800; color: var(--purple-2); margin-top: 4px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      margin-bottom: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 9px 8px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #ede9fe;
+      color: var(--purple-2);
+    }
+    .hidden { display: none !important; }
+    .msg { font-size: 0.86rem; color: var(--purple-2); font-weight: 600; margin-top: 4px; }
+    .err { color: var(--red); }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 99;
+    }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      max-width: 420px;
+      border: 1px solid var(--line);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-mark">Waqar ERP &amp; POS</div>
+      <button type="button" class="nav-btn active" onclick="switchTab('catalog', this)">Catalog &amp; Barcodes</button>
+      <button type="button" class="nav-btn" onclick="switchTab('customer', this)">Customer Account</button>
+      <button type="button" class="nav-btn" onclick="switchTab('pos', this)">POS &amp; Invoices</button>
+      <button type="button" class="nav-btn" onclick="switchTab('purchase', this)">Purchase Stock</button>
+      <button type="button" class="nav-btn" onclick="switchTab('returnCheck', this)">Serial Return Check</button>
+      <button type="button" class="nav-btn" onclick="switchTab('customersLedger', this)">Customers &amp; Ledger</button>
+    </aside>
+
+    <main class="main-area">
+      <div class="topbar">
+        <input id="globalSearch" class="search-box" type="text" placeholder="Search product, barcode, or serial..." oninput="filterCatalog()" />
+        <button type="button" id="ownerAuthBtn" class="btn btn-purple" onclick="handleOwnerButton()">
+          {{ "Owner Unlocked" if is_admin else "Owner Login" }}
+        </button>
+      </div>
+
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card"><div class="k">Total Sales</div><div class="v" id="stSales">-</div></div>
+        <div class="stat-card"><div class="k">Total Purchases</div><div class="v" id="stPurch">-</div></div>
+        <div class="stat-card"><div class="k">Receivable Due</div><div class="v" id="stDue">-</div></div>
+        <div class="stat-card"><div class="k">Stock Units</div><div class="v" id="stUnits">-</div></div>
+      </div>
+
+      <!-- TAB 1: CATALOG -->
+      <section id="tab-catalog" class="card">
+        <h2>Products, Barcodes &amp; Serial Numbers</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>Barcode</th>
+              <th>Available Serials</th>
+              <th>Stock</th>
+              <th>Price (PKR)</th>
+            </tr>
+          </thead>
+          <tbody id="catalogTbody">
+            {% for p in products %}
+            <tr class="cat-row" data-search="{{ (p.name ~ ' ' ~ p.barcode ~ ' ' ~ (p.available_serials | join(' ')))|lower }}">
+              <td><strong>{{ p.name }}</strong><br><small style="color:var(--muted)">{{ p.category }}</small></td>
+              <td><span class="pill">{{ p.barcode or "N/A" }}</span></td>
+              <td>{{ (p.available_serials | join(", ")) or "-" }}</td>
+              <td>{{ p.stock }} {{ p.unit }}</td>
+              <td><strong>{{ "{:,.0f}".format(p.price) }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <!-- TAB 2: CUSTOMER PORTAL -->
+      <section id="tab-customer" class="card hidden">
+        <h2>Customer Account Lookup</h2>
+        <div class="grid-2">
+          <input id="custPhone" type="text" placeholder="Customer Mobile Number" />
+          <input id="custPin" type="password" placeholder="Customer PIN" />
+        </div>
+        <button type="button" class="btn btn-green" onclick="customerLogin()">View My Ledger &amp; Invoices</button>
+        <div id="custMsg" class="msg"></div>
+
+        <div id="custPortalResult" class="hidden" style="margin-top:14px;">
+          <h3 id="custResultTitle"></h3>
+          <p id="custResultSummary"></p>
+          <table>
+            <thead><tr><th>Invoice #</th><th>Product</th><th>Barcode</th><th>Serials</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead>
+            <tbody id="custInvoicesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: POS & INVOICES -->
+      <section id="tab-pos" class="card hidden">
+        <h2>POS Invoice Generator (With Product Name, Barcode &amp; Serials)</h2>
+        <div class="grid-2">
+          <div>
+            <label>Customer</label>
+            <select id="posCustomer"></select>
+            <label>Product</label>
+            <select id="posProduct"></select>
+            <label>Quantity</label>
+            <input id="posQty" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label>Paid Amount (PKR)</label>
+            <input id="posPaid" type="number" step="0.01" placeholder="0" />
+            <label>Serial Numbers Issued (comma or new line separated)</label>
+            <textarea id="posSerials" rows="4" placeholder="SN-1001, SN-1002"></textarea>
+          </div>
+        </div>
+        <button type="button" class="btn btn-purple" onclick="createPosInvoice()">Generate Invoice &amp; Update Ledger</button>
+        <div id="posMsg" class="msg"></div>
+
+        <h3 style="margin-top:18px;">Issued Invoices</h3>
+        <table>
+          <thead>
+            <tr><th>Invoice</th><th>Customer</th><th>Product</th><th>Barcode</th><th>Serials</th><th>Total</th><th>Status</th></tr>
+          </thead>
+          <tbody id="invoicesTbody"></tbody>
+        </table>
+      </section>
+
+      <!-- TAB 4: PURCHASE -->
+      <section id="tab-purchase" class="card hidden">
+        <h2>Purchase Stock &amp; Add Product</h2>
+        <div class="grid-2">
+          <div class="card" style="background:var(--soft);">
+            <h3>Record Supplier Purchase</h3>
+            <input id="purSupplier" type="text" placeholder="Supplier Name" />
+            <select id="purProduct"></select>
+            <input id="purQty" type="number" min="1" value="1" placeholder="Quantity" />
+            <input id="purCost" type="number" step="0.01" placeholder="Unit Purchase Cost (PKR)" />
+            <textarea id="purSerials" rows="3" placeholder="New Serial Numbers (comma/line separated)"></textarea>
+            <button type="button" class="btn btn-dark" onclick="createPurchase()">Save Purchase &amp; Add Stock</button>
+            <div id="purMsg" class="msg"></div>
+          </div>
+
+          <div class="card" style="background:var(--soft);">
+            <h3>Add New Product</h3>
+            <input id="newProdName" type="text" placeholder="Product Name" />
+            <input id="newProdBarcode" type="text" placeholder="Barcode / SKU" />
+            <input id="newProdCat" type="text" placeholder="Category" value="CCTV & Electronics" />
+            <input id="newProdPrice" type="number" step="0.01" placeholder="Sale Price (PKR)" />
+            <input id="newProdCost" type="number" step="0.01" placeholder="Cost Price (PKR)" />
+            <textarea id="newProdSerials" rows="2" placeholder="Initial Serial Numbers (optional)"></textarea>
+            <button type="button" class="btn btn-green" onclick="addProduct()">Add Product</button>
+            <div id="prodMsg" class="msg"></div>
+          </div>
+        </div>
+
+        <h3>Purchase History</h3>
+        <table>
+          <thead><tr><th>Purchase #</th><th>Supplier</th><th>Product</th><th>Barcode</th><th>Serials</th><th>Qty</th><th>Total Cost</th></tr></thead>
+          <tbody id="purchasesTbody"></tbody>
+        </table>
+      </section>
+
+      <!-- TAB 5: SERIAL RETURN VERIFICATION -->
+      <section id="tab-returnCheck" class="card hidden">
+        <h2>Serial Number Return Verification &amp; Credit</h2>
+        <p style="color:var(--muted); font-size:0.9rem;">Enter a returned product serial number to verify its invoice and credit the customer's account.</p>
+        <div class="grid-2">
+          <input id="returnSerialInput" type="text" placeholder="Enter Serial Number (e.g. SN-1001)" onkeydown="if(event.key==='Enter') checkSerialReturn()" />
+          <button type="button" class="btn btn-purple" onclick="checkSerialReturn()">Verify Serial Number</button>
+        </div>
+        <div id="serialCheckResult" style="margin-top:12px;"></div>
+      </section>
+
+      <!-- TAB 6: CUSTOMERS & LEDGER -->
+      <section id="tab-customersLedger" class="card hidden">
+        <h2>Customers &amp; Account Ledger</h2>
+        <div class="grid-2">
+          <div class="card" style="background:var(--soft);">
+            <h3>Add Customer</h3>
+            <input id="cName" type="text" placeholder="Customer Name" />
+            <input id="cPhone" type="text" placeholder="Phone Number" />
+            <input id="cPin" type="text" placeholder="Customer PIN" />
+            <button type="button" class="btn btn-green" onclick="addCustomer()">Save Customer</button>
+            <div id="custAddMsg" class="msg"></div>
+          </div>
+          <div class="card" style="background:var(--soft);">
+            <h3>Post Debit / Credit Entry</h3>
+            <select id="ledCustSelect"></select>
+            <select id="ledType">
+              <option value="debit">Debit (Udhar / Bill +)</option>
+              <option value="credit">Credit (Payment / Wasooli -)</option>
+            </select>
+            <input id="ledAmount" type="number" step="0.01" placeholder="Amount (PKR)" />
+            <input id="ledNote" type="text" placeholder="Note" />
+            <button type="button" class="btn btn-dark" onclick="addLedgerEntry()">Save Ledger Entry</button>
+            <div id="ledMsg" class="msg"></div>
+          </div>
+        </div>
+
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>PIN</th><th>Debit</th><th>Credit</th><th>Balance Due</th></tr></thead>
+          <tbody id="customersTbody"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <aside class="right-rail">
+      <div class="card">
+        <h3>Store Info</h3>
+        <p style="margin:0 0 8px;"><strong>Waqar Electronics &amp; CCTV</strong></p>
+        <p style="margin:0 0 8px; color:var(--muted); font-size:0.88rem;">WhatsApp: {{ owner_whatsapp }}</p>
+        <a class="btn btn-green" style="display:inline-block; text-decoration:none;" target="_blank" rel="noopener noreferrer" href="https://wa.me/923443306758">Open WhatsApp</a>
+      </div>
+      <div class="card">
+        <h3>Quick Workflow</h3>
+        <p style="margin:0; color:var(--muted); font-size:0.85rem; line-height:1.5;">
+          1. Add products with barcode &amp; serials.<br/>
+          2. Issue POS invoices with serial numbers.<br/>
+          3. Verify returns &amp; credit customer accounts in one click.
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ADMIN PIN MODAL -->
+  <div id="pinModal" class="modal-bg hidden">
+    <div class="modal-box">
+      <h3 style="margin-top:0;">Owner PIN Access</h3>
+      <input id="adminPinInput" type="password" placeholder="Enter Owner PIN" onkeydown="if(event.key==='Enter') adminLogin()" />
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-purple" onclick="adminLogin()">Unlock</button>
+        <button type="button" class="btn" onclick="document.getElementById('pinModal').classList.add('hidden')">Cancel</button>
+      </div>
+      <div id="adminPinMsg" class="msg"></div>
+    </div>
+  </div>
+
+  <script>
+    let isAdmin = {{ "true" if is_admin else "false" }};
+
+    function switchTab(name, btn) {
+      document.querySelectorAll("main section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById("tab-" + name).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function filterCatalog() {
+      const q = document.getElementById("globalSearch").value.trim().toLowerCase();
+      document.querySelectorAll(".cat-row").forEach(row => {
+        const hay = row.getAttribute("data-search") || "";
+        row.style.display = hay.includes(q) ? "" : "none";
+      });
+    }
+
+    function handleOwnerButton() {
+      if (isAdmin) {
+        adminLogout();
+      } else {
+        document.getElementById("pinModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("adminPinInput").focus(), 80);
+      }
+    }
+
+    async function adminLogin() {
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (data.ok) {
+        isAdmin = true;
+        document.getElementById("pinModal").classList.add("hidden");
+        document.getElementById("ownerAuthBtn").textContent = "Owner Unlocked";
+        await loadOverview();
+      } else {
+        document.getElementById("adminPinMsg").innerHTML = `<span class="err">${data.error || "Invalid PIN"}</span>`;
+      }
+    }
+
+    async function adminLogout() {
+      await fetch("/api/admin/logout", { method: "POST" });
+      isAdmin = false;
+      document.getElementById("ownerAuthBtn").textContent = "Owner Login";
+    }
+
+    async function loadOverview() {
+      if (!isAdmin) return;
+      const res = await fetch("/api/admin/overview");
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data.ok) return;
+
+      const s = data.stats;
+      document.getElementById("stSales").textContent = "PKR " + Number(s.total_sales).toLocaleString();
+      document.getElementById("stPurch").textContent = "PKR " + Number(s.total_purchases).toLocaleString();
+      document.getElementById("stDue").textContent = "PKR " + Number(s.total_receivable).toLocaleString();
+      document.getElementById("stUnits").textContent = Number(s.stock_units).toLocaleString();
+
+      const catBody = document.getElementById("catalogTbody");
+      catBody.innerHTML = "";
+      const posProd = document.getElementById("posProduct");
+      const purProd = document.getElementById("purProduct");
+      posProd.innerHTML = "";
+      purProd.innerHTML = "";
+
+      for (const p of data.products) {
+        const avSerials = (p.available_serials || []).join(", ");
+        const searchStr = `${p.name} ${p.barcode} ${avSerials}`.toLowerCase();
+        catBody.innerHTML += `
+          <tr class="cat-row" data-search="${searchStr}">
+            <td><strong>${p.name}</strong><br><small style="color:var(--muted)">${p.category}</small></td>
+            <td><span class="pill">${p.barcode || "N/A"}</span></td>
+            <td>${avSerials || "-"}</td>
+            <td>${p.stock} ${p.unit}</td>
+            <td><strong>${Number(p.price).toLocaleString()}</strong></td>
+          </tr>
+        `;
+        posProd.innerHTML += `<option value="${p.id}">${p.name} (${p.barcode || "No BC"}) - PKR ${Number(p.price).toLocaleString()}</option>`;
+        purProd.innerHTML += `<option value="${p.id}">${p.name} (${p.barcode || "No BC"})</option>`;
+      }
+
+      const posCust = document.getElementById("posCustomer");
+      const ledCust = document.getElementById("ledCustSelect");
+      const custBody = document.getElementById("customersTbody");
+      posCust.innerHTML = "";
+      ledCust.innerHTML = "";
+      custBody.innerHTML = "";
+
+      for (const c of data.customers) {
+        posCust.innerHTML += `<option value="${c.id}">${c.name} (${c.phone})</option>`;
+        ledCust.innerHTML += `<option value="${c.id}">${c.name} (${c.phone})</option>`;
+        custBody.innerHTML += `
+          <tr>
+            <td><strong>${c.name}</strong></td>
+            <td>${c.phone}</td>
+            <td>${c.pin}</td>
+            <td>${Number(c.total_debit).toLocaleString()}</td>
+            <td>${Number(c.total_credit).toLocaleString()}</td>
+            <td><strong>${Number(c.balance_due).toLocaleString()}</strong></td>
+          </tr>
+        `;
+      }
+
+      const invBody = document.getElementById("invoicesTbody");
+      invBody.innerHTML = "";
+      for (const inv of data.invoices) {
+        invBody.innerHTML += `
+          <tr>
+            <td><strong>${inv.invoice_no}</strong></td>
+            <td>${inv.customer_name}</td>
+            <td>${inv.product_name} (x${inv.qty})</td>
+            <td>${inv.barcode || "-"}</td>
+            <td>${inv.serials_text || "-"}</td>
+            <td>${Number(inv.total_amount).toLocaleString()}</td>
+            <td><span class="pill">${inv.status}</span></td>
+          </tr>
+        `;
+      }
+
+      const purBody = document.getElementById("purchasesTbody");
+      purBody.innerHTML = "";
+      for (const pu of data.purchases) {
+        purBody.innerHTML += `
+          <tr>
+            <td><strong>${pu.purchase_no}</strong></td>
+            <td>${pu.supplier_name}</td>
+            <td>${pu.product_name}</td>
+            <td>${pu.barcode || "-"}</td>
+            <td>${pu.serials_text || "-"}</td>
+            <td>${pu.qty}</td>
+            <td>${Number(pu.total_cost).toLocaleString()}</td>
+          </tr>
+        `;
+      }
+      filterCatalog();
+    }
+
+    async function addCustomer() {
+      const payload = {
+        name: document.getElementById("cName").value.trim(),
+        phone: document.getElementById("cPhone").value.trim(),
+        pin: document.getElementById("cPin").value.trim()
+      };
+      const res = await fetch("/api/admin/customers", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById("custAddMsg").innerHTML = data.ok ? "Customer saved." : `<span class="err">${data.error}</span>`;
+      if (data.ok) {
+        document.getElementById("cName").value = "";
+        document.getElementById("cPhone").value = "";
+        document.getElementById("cPin").value = "";
+        await loadOverview();
+      }
+    }
+
+    async function addLedgerEntry() {
+      const cid = document.getElementById("ledCustSelect").value;
+      const payload = {
+        type: document.getElementById("ledType").value,
+        amount: document.getElementById("ledAmount").value,
+        note: document.getElementById("ledNote").value.trim()
+      };
+      const res = await fetch(`/api/admin/customers/${cid}/ledger`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById("ledMsg").innerHTML = data.ok ? "Ledger entry saved." : `<span class="err">${data.error}</span>`;
+      if (data.ok) {
+        document.getElementById("ledAmount").value = "";
+        document.getElementById("ledNote").value = "";
+        await loadOverview();
+      }
+    }
+
+    async function addProduct() {
+      const payload = {
+        name: document.getElementById("newProdName").value.trim(),
+        barcode: document.getElementById("newProdBarcode").value.trim(),
+        category: document.getElementById("newProdCat").value.trim(),
+        price: document.getElementById("newProdPrice").value,
+        cost_price: document.getElementById("newProdCost").value || 0,
+        serials: document.getElementById("newProdSerials").value
+      };
+      const res = await fetch("/api/admin/products", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById("prodMsg").innerHTML = data.ok ? "Product added." : `<span class="err">${data.error}</span>`;
+      if (data.ok) {
+        document.getElementById("newProdName").value = "";
+        document.getElementById("newProdBarcode").value = "";
+        document.getElementById("newProdPrice").value = "";
+        document.getElementById("newProdSerials").value = "";
+        await loadOverview();
+      }
+    }
+
+    async function createPurchase() {
+      const payload = {
+        supplier_name: document.getElementById("purSupplier").value.trim(),
+        product_id: document.getElementById("purProduct").value,
+        qty: document.getElementById("purQty").value,
+        unit_cost: document.getElementById("purCost").value,
+        serials: document.getElementById("purSerials").value
+      };
+      const res = await fetch("/api/admin/purchases", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById("purMsg").innerHTML = data.ok ? `Purchase ${data.purchase_no} saved.` : `<span class="err">${data.error}</span>`;
+      if (data.ok) {
+        document.getElementById("purSerials").value = "";
+        await loadOverview();
+      }
+    }
+
+    async function createPosInvoice() {
+      const payload = {
+        customer_id: document.getElementById("posCustomer").value,
+        product_id: document.getElementById("posProduct").value,
+        qty: document.getElementById("posQty").value,
+        paid_amount: document.getElementById("posPaid").value || 0,
+        serials: document.getElementById("posSerials").value
+      };
+      const res = await fetch("/api/admin/invoices", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      document.getElementById("posMsg").innerHTML = data.ok ? `Invoice ${data.invoice_no} generated.` : `<span class="err">${data.error}</span>`;
+      if (data.ok) {
+        document.getElementById("posSerials").value = "";
+        document.getElementById("posPaid").value = "";
+        await loadOverview();
+      }
+    }
+
+    async function checkSerialReturn() {
+      const sn = encodeURIComponent(document.getElementById("returnSerialInput").value.trim());
+      const res = await fetch(`/api/admin/serial-check?serial=${sn}`);
+      const data = await res.json();
+      const box = document.getElementById("serialCheckResult");
+      if (!data.ok) {
+        box.innerHTML = `<div class="err">${data.error}</div>`;
+        return;
+      }
+      if (!data.found) {
+        box.innerHTML = `<div class="card" style="background:#fef2f2; border-color:#fecaca; color:#991b1b;"><strong>Not Found:</strong> ${data.message}</div>`;
+        return;
+      }
+      const r = data.record;
+      const alreadyReturned = r.return_status === "RETURNED";
+      box.innerHTML = `
+        <div class="card" style="background:#ecfdf5; border-color:#a7f3d0; color:#065f46;">
+          <strong>Matched Issued Serial:</strong> ${r.serial_number}<br/>
+          <strong>Invoice #:</strong> ${r.invoice_no}<br/>
+          <strong>Product:</strong> ${r.product_name} (Barcode: ${r.barcode || "N/A"})<br/>
+          <strong>Customer:</strong> ${r.customer_name} (${r.customer_phone})<br/>
+          <strong>Unit Price:</strong> PKR ${Number(r.unit_price || 0).toLocaleString()}<br/>
+          <strong>Issued Date:</strong> ${r.issued_at}<br/>
+          <strong>Status:</strong> ${alreadyReturned ? `RETURNED (${r.returned_at})` : "SOLD / ACTIVE"}<br/><br/>
+          ${alreadyReturned ? "" : `
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+              <input id="returnCreditAmt" type="number" step="0.01" value="${r.unit_price || 0}" style="max-width:180px; margin-bottom:0;" />
+              <button type="button" class="btn btn-red" onclick="processSerialReturn('${r.serial_number}')">
+                Process Return &amp; Credit Account
+              </button>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    async function processSerialReturn(serialNumber) {
+      const creditAmt = document.getElementById("returnCreditAmt")?.value || 0;
+      const res = await fetch("/api/admin/serial-return", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serial: serialNumber, credit_amount: creditAmt })
+      });
+      const data = await res.json();
+      const box = document.getElementById("serialCheckResult");
+      if (!data.ok) {
+        box.innerHTML += `<div class="err" style="margin-top:8px;">${data.error}</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="card" style="background:#eff6ff; border-color:#bfdbfe; color:#1e40af;"><strong>Success:</strong> ${data.message}</div>`;
+      await loadOverview();
+    }
+
+    async function customerLogin() {
+      const phone = document.getElementById("custPhone").value.trim();
+      const pin = document.getElementById("custPin").value.trim();
+      const res = await fetch("/api/customer/login", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ phone, pin })
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        document.getElementById("custMsg").innerHTML = `<span class="err">${data.error}</span>`;
+        return;
+      }
+      document.getElementById("custMsg").textContent = "";
+      document.getElementById("custPortalResult").classList.remove("hidden");
+      document.getElementById("custResultTitle").textContent = `${data.customer.name} (${data.customer.phone})`;
+      document.getElementById("custResultSummary").textContent =
+        `Debit: PKR ${Number(data.ledger.total_debit).toLocaleString()} | Credit: PKR ${Number(data.ledger.total_credit).toLocaleString()} | Balance Due: PKR ${Number(data.ledger.balance_due).toLocaleString()}`;
+
+      const tbody = document.getElementById("custInvoicesBody");
+      tbody.innerHTML = "";
+      for (const inv of data.invoices) {
+        tbody.innerHTML += `
+          <tr>
+            <td>${inv.invoice_no}</td>
+            <td>${inv.product_name} (x${inv.qty})</td>
+            <td>${inv.barcode || "-"}</td>
+            <td>${inv.serials_text || "-"}</td>
+            <td>${Number(inv.total_amount).toLocaleString()}</td>
+            <td>${Number(inv.paid_amount).toLocaleString()}</td>
+            <td>${inv.status}</td>
+          </tr>
+        `;
+      }
+    }
+
+    if (isAdmin) {
+      loadOverview();
+    }
+  </script>
+</body>
+</html>
